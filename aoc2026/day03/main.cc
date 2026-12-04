@@ -1,54 +1,48 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 int main() {
     std::string line;
 
-    int level = 0;
-    std::vector<std::vector<char>> M;
+    std::vector<std::vector<int>> rows; 
     while (std::getline(std::cin, line)) {
         if (line.empty()) {
 	    break;
         }
-	std::vector<char> v;
-	for (auto c: line) {
-	    v.push_back(c);
+	std::vector<int> v;
+	for (int i = 0; i < line.size(); ++i) {
+	    if (line[i] == '#') {
+	        v.push_back(i);
+	    }
 	}
-        M.push_back(v);
-
+	rows.push_back(v);
     }
 
-    // print the input
-    for (auto& r: M) {
-        for (auto e: r) {
-            std::cout << e << ", ";
-        }
-        std::cout << std::endl;
+    size_t ans = 0;
+    for (size_t r = 0; r < rows.size(); ++r) {
+	auto& row = rows[r];
+	size_t row_len = row.size();
+
+	for (int i = 0; i < row_len; ++i) {
+	    
+	    for (int j = i + 1; j < row_len; ++j) {
+	        size_t side = row[j] - row[i];
+	        size_t nxt_row = r + side;
+		if (nxt_row < rows.size() && !rows[nxt_row].empty()) {
+		    bool found_bot_left = std::binary_search(rows[nxt_row].begin(), rows[nxt_row].end(), row[i]);
+		    bool found_bot_right = std::binary_search(rows[nxt_row].begin(), rows[nxt_row].end(), row[j]);
+		    if (found_bot_left && found_bot_right) {
+			// std::cout << "Found: " << i << ", " << j << std::endl;
+		        ans += 1;
+		    }
+		}
+	    }
+	}
     }
 
-    int m = M.size();
-    if (m <= 1) {
-        std::cout << "0" << std::endl;
-	return 0;
-    }
-    int n = M[0].size();
-
-    // TODO: we dont really need M
-    std::vector<std::vector<int>> rows(m); // rows[i]: list of colid at row i
-    std::vector<std::vector<int>> cols(n); // cols[i]: list of rowid at col i
-    for (int i = 0; i < m; ++i) {
-        for (int j = 0; j < n; ++j) {
-            if (M[i][j] == '#') {
-                 cols[j].push_back(i);
-                 rows[i].push_back(j);
-            }
-        }
-    }
-
-    for (auto r: rows) {
-
-    }
+    std::cout << "ans: " << ans << std::endl;
 
     return 0;
 }
